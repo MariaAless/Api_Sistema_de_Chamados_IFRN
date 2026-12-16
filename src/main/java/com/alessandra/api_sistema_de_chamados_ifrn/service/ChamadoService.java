@@ -25,6 +25,7 @@ import com.alessandra.api_sistema_de_chamados_ifrn.repository.ChamadoRepository;
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.InteracaoRepository;
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.UsuarioRepository;
 import com.alessandra.api_sistema_de_chamados_ifrn.mapper.InteracaoMapper;
+import com.alessandra.api_sistema_de_chamados_ifrn.mapper.ChamadoMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,18 +45,21 @@ public class ChamadoService {
     private final CategoriaRepository categoriaRepository;
     private final InteracaoRepository interacaoRepository;
     private final  InteracaoMapper interacaoMapper;
+    private final ChamadoMapper chamadoMapper;
 
     public ChamadoService(ChamadoRepository chamadoRepository,
                           UsuarioRepository usuarioRepository,
                           CategoriaRepository categoriaRepository,
                           InteracaoRepository interacaoRepository,
-                          InteracaoMapper interacaoMapper
+                          InteracaoMapper interacaoMapper,
+                          ChamadoMapper chamadoMapper
                           ) {
         this.chamadoRepository = chamadoRepository;
         this.usuarioRepository = usuarioRepository;
         this.categoriaRepository = categoriaRepository;
         this.interacaoRepository = interacaoRepository;
         this.interacaoMapper=interacaoMapper;
+        this.chamadoMapper = chamadoMapper;
     }
 
 
@@ -72,7 +76,7 @@ public class ChamadoService {
         return PaginaResponseDto.from(chamadoRepository
                 .filtrar(f.status(), f.prioridade(), f.setorId(), f.categoriaId(),
                         f.solicitanteId(), f.tecnicoId(), inicio, fim, pageable)
-                .map(ChamadoResponseDto::from));
+                .map(chamadoMapper::toResponse));
     }
 
     // GET /usuarios/{id}/chamados: abertos pelo solicitante ou atribuídos ao técnico
@@ -84,12 +88,12 @@ public class ChamadoService {
         }
         return PaginaResponseDto.from(chamadoRepository
                 .doUsuario(usuarioId, status, pageable)
-                .map(ChamadoResponseDto::from));
+                .map(chamadoMapper::toResponse));
     }
 
     @Transactional(readOnly = true)
     public ChamadoDetalheResponseDto detalhar(Long id) {
-        return ChamadoDetalheResponseDto.from(buscarModel(id));
+        return chamadoMapper.toDetalheResponse(buscarModel(id));
     }
 
     // regra 1 e 2 :abrir
@@ -113,7 +117,7 @@ public class ChamadoService {
         chamado.setDataAbertura(LocalDateTime.now());
         chamado.setSolicitante(solicitante);
         chamado.setCategoria(categoria);
-        return ChamadoDetalheResponseDto.from(chamadoRepository.save(chamado));
+        return chamadoMapper.toDetalheResponse(chamadoRepository.save(chamado));
     }
 
     // regra 3: assumir
@@ -133,7 +137,7 @@ public class ChamadoService {
         }
         chamado.setTecnico(tecnico);
         chamado.setStatus(Status.EM_ATENDIMENTO);
-        return ChamadoDetalheResponseDto.from(chamadoRepository.save(chamado));
+        return chamadoMapper.toDetalheResponse(chamadoRepository.save(chamado));
     }
 
     // regra 4: resolver
@@ -152,7 +156,7 @@ public class ChamadoService {
         chamado.setSolucao(req.solucao().trim());
         chamado.setDataFechamento(LocalDateTime.now());
         chamado.setStatus(Status.RESOLVIDO);
-        return ChamadoDetalheResponseDto.from(chamadoRepository.save(chamado));
+        return chamadoMapper.toDetalheResponse(chamadoRepository.save(chamado));
     }
 
     //regra 5: cancelar
@@ -166,7 +170,7 @@ public class ChamadoService {
             throw new RegraNegocioException("Somente o solicitante do chamado pode cancelá-lo");
         }
         chamado.setStatus(Status.CANCELADO);
-        return ChamadoDetalheResponseDto.from(chamadoRepository.save(chamado));
+        return chamadoMapper.toDetalheResponse(chamadoRepository.save(chamado));
     }
 
     // regras 6 e 7: interações
