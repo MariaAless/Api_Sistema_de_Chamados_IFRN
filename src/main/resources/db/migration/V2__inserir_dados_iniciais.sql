@@ -3,7 +3,7 @@ VALUES (
            'Administrador do Sistema',
            'admin@ifrn.edu.br',
            'ADMIN001',
-           '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+           '$2a$10$PUsPregRcDTcY8joOhUZReY6sL1Z7NIhMbh45CL3RsIjfmwPGoG1.',
            'ADMIN',
            NULL
        );
