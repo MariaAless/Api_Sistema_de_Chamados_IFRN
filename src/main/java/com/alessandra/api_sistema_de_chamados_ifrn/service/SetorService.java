@@ -10,9 +10,11 @@ import com.alessandra.api_sistema_de_chamados_ifrn.repository.CategoriaRepositor
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.ChamadoRepository;
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.SetorRepository;
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.UsuarioRepository;
+import com.alessandra.api_sistema_de_chamados_ifrn.mapper.SetorMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 @Service
 public class SetorService {
@@ -21,26 +23,30 @@ public class SetorService {
     private final CategoriaRepository categoriaRepository;
     private final UsuarioRepository usuarioRepository;
     private final ChamadoRepository chamadoRepository;
+    private final SetorMapper setorMapper;
 
     public SetorService(SetorRepository setorRepository,
                         CategoriaRepository categoriaRepository,
                         UsuarioRepository usuarioRepository,
-                        ChamadoRepository chamadoRepository) {
+                        ChamadoRepository chamadoRepository,
+                        SetorMapper setorMapper
+    ) {
         this.setorRepository = setorRepository;
         this.categoriaRepository = categoriaRepository;
         this.usuarioRepository = usuarioRepository;
         this.chamadoRepository = chamadoRepository;
+        this.setorMapper = setorMapper;
     }
 
     @Transactional(readOnly = true)
     public PaginaResponseDto<SetorResponseDto> listar(String nome, Pageable pageable) {
         return PaginaResponseDto.from(
-                setorRepository.filtrar(padraoLike(nome), pageable).map(SetorResponseDto::from));
+                setorRepository.filtrar(padraoLike(nome), pageable).map(setorMapper::toResponse));
     }
 
     @Transactional(readOnly = true)
     public SetorResponseDto buscar(Long id) {
-        return SetorResponseDto.from(buscarModel(id));
+        return setorMapper.toResponse(buscarModel(id));
     }
 
     @Transactional
@@ -52,7 +58,7 @@ public class SetorService {
         SetorModel setor = new SetorModel();
         setor.setNome(req.nome().trim());
         setor.setSigla(sigla);
-        return SetorResponseDto.from(setorRepository.save(setor));
+        return setorMapper.toResponse(setorRepository.save(setor));
     }
 
     @Transactional
@@ -64,7 +70,7 @@ public class SetorService {
         }
         setor.setNome(req.nome().trim());
         setor.setSigla(sigla);
-        return SetorResponseDto.from(setorRepository.save(setor));
+        return setorMapper.toResponse(setorRepository.save(setor));
     }
 
     // Regra 8: não excluir setor com chamados vinculados
