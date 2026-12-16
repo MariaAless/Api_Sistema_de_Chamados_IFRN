@@ -24,9 +24,11 @@ import com.alessandra.api_sistema_de_chamados_ifrn.repository.CategoriaRepositor
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.ChamadoRepository;
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.InteracaoRepository;
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.UsuarioRepository;
+import com.alessandra.api_sistema_de_chamados_ifrn.mapper.InteracaoMapper;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 
 import java.time.LocalDateTime;
 
@@ -41,15 +43,19 @@ public class ChamadoService {
     private final UsuarioRepository usuarioRepository;
     private final CategoriaRepository categoriaRepository;
     private final InteracaoRepository interacaoRepository;
+    private final  InteracaoMapper interacaoMapper;
 
     public ChamadoService(ChamadoRepository chamadoRepository,
                           UsuarioRepository usuarioRepository,
                           CategoriaRepository categoriaRepository,
-                          InteracaoRepository interacaoRepository) {
+                          InteracaoRepository interacaoRepository,
+                          InteracaoMapper interacaoMapper
+                          ) {
         this.chamadoRepository = chamadoRepository;
         this.usuarioRepository = usuarioRepository;
         this.categoriaRepository = categoriaRepository;
         this.interacaoRepository = interacaoRepository;
+        this.interacaoMapper=interacaoMapper;
     }
 
 
@@ -189,7 +195,7 @@ public class ChamadoService {
         interacao.setDataHora(LocalDateTime.now());
         interacao.setChamado(chamado);
         interacao.setAutor(autor);
-        return InteracaoResponseDto.from(interacaoRepository.save(interacao));
+        return interacaoMapper.toResponse(interacaoRepository.save(interacao));
     }
 
 
