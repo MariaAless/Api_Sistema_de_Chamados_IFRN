@@ -1,17 +1,27 @@
 package com.alessandra.api_sistema_de_chamados_ifrn.config;
 
+import com.alessandra.api_sistema_de_chamados_ifrn.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
+
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+    }
 
 
     // Configura o algoritmo de hash para senhas (BCrypt)
@@ -24,18 +34,18 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // 1. Desabilita CSRF ( API stateless com token no header, não usa cookies de sessão)
                 .csrf(csrf -> csrf.disable())
-
-                // 2. Define a política de sessão como STATELESS
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
-
-                // 3. Regras de acesso
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().authenticated() // Exige autenticação para qualquer rota
-                );
+                        // Por enquanto, vamos permitir tudo nas rotas de /auth (será refinado na Etapa 4)
+                        .requestMatchers("/auth/**").permitAll()
+                        // Todas as outras rotas exigem autenticação
+                        .anyRequest().authenticated()
+                )
+                // Adiciona nosso filtro JWT ANTES do filtro padrão de autenticação do Spring
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
