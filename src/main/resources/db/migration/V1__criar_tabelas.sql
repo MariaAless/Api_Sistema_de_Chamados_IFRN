@@ -16,6 +16,7 @@ CREATE TABLE TB_USUARIO (
                             nome      VARCHAR(150) NOT NULL,
                             email     VARCHAR(150) NOT NULL UNIQUE,
                             matricula VARCHAR(30)  NOT NULL,
+                            senha VARCHAR(255) NOT NULL,
                             tipo      VARCHAR(20)  NOT NULL,
                             setor_id  BIGINT REFERENCES TB_SETOR(id)
 );
