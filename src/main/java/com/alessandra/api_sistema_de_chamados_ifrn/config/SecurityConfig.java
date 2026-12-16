@@ -1,6 +1,7 @@
 package com.alessandra.api_sistema_de_chamados_ifrn.config;
 
 import com.alessandra.api_sistema_de_chamados_ifrn.security.JwtAuthenticationFilter;
+import com.alessandra.api_sistema_de_chamados_ifrn.security.SecurityExceptionHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -18,9 +19,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final SecurityExceptionHandler securityExceptionHandler;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, SecurityExceptionHandler securityExceptionHandler) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.securityExceptionHandler = securityExceptionHandler;
     }
 
 
@@ -39,12 +42,16 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        // Por enquanto, vamos permitir tudo nas rotas de /auth (será refinado na Etapa 4)
+
                         .requestMatchers("/auth/**").permitAll()
-                        // Todas as outras rotas exigem autenticação
+                        .requestMatchers("/setores/**").hasRole("ADMIN")
+                        .requestMatchers("/categorias/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
-                // Adiciona nosso filtro JWT ANTES do filtro padrão de autenticação do Spring
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(securityExceptionHandler)
+                        .accessDeniedHandler(securityExceptionHandler)
+                )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
