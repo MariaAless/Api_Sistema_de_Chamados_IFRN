@@ -55,7 +55,7 @@ public class SetorService {
         if (setorRepository.existsBySiglaIgnoreCase(sigla)) {
             throw new RegraNegocioException("Já existe um setor com a sigla " + sigla);
         }
-        SetorModel setor = new SetorModel();
+        SetorModel setor = setorMapper.toModel(req);
         setor.setNome(req.nome().trim());
         setor.setSigla(sigla);
         return setorMapper.toResponse(setorRepository.save(setor));
@@ -68,6 +68,7 @@ public class SetorService {
         if (setorRepository.existsBySiglaIgnoreCaseAndIdNot(sigla, id)) {
             throw new RegraNegocioException("Já existe um setor com a sigla " + sigla);
         }
+        setorMapper.updateModel(req, setor);
         setor.setNome(req.nome().trim());
         setor.setSigla(sigla);
         return setorMapper.toResponse(setorRepository.save(setor));
