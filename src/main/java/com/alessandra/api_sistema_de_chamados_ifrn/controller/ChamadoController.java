@@ -13,6 +13,7 @@ import com.alessandra.api_sistema_de_chamados_ifrn.dto.ResolverRequestDto;
 import com.alessandra.api_sistema_de_chamados_ifrn.enums.Prioridade;
 import com.alessandra.api_sistema_de_chamados_ifrn.enums.Status;
 import com.alessandra.api_sistema_de_chamados_ifrn.service.ChamadoService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -36,6 +37,7 @@ public class ChamadoController {
 
     // abre um chamado -> 201
     @PostMapping
+    @PreAuthorize("hasRole('SOLICITANTE')")
     public ResponseEntity<ChamadoDetalheResponseDto> abrir(@RequestBody @Valid ChamadoRequestDto req) {
         ChamadoDetalheResponseDto criado = chamadoService.abrir(req);
         return ResponseEntity.created(URI.create("/chamados/" + criado.id())).body(criado);
@@ -43,6 +45,7 @@ public class ChamadoController {
 
     // lista paginada com filtros -> 200
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public PaginaResponseDto<ChamadoResponseDto> listar(
             @RequestParam(required = false) Status status,
             @RequestParam(required = false) Prioridade prioridade,
@@ -61,23 +64,27 @@ public class ChamadoController {
 
     // detalha com as interações -> 200
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ChamadoDetalheResponseDto detalhar(@PathVariable Long id) {
         return chamadoService.detalhar(id);
     }
 
     @PatchMapping("/{id}/assumir")
+    @PreAuthorize("hasRole('TECNICO')")
     public ChamadoDetalheResponseDto assumir(@PathVariable Long id,
                                              @RequestBody @Valid AssumirRequestDto req) {
         return chamadoService.assumir(id, req);
     }
 
     @PatchMapping("/{id}/resolver")
+    @PreAuthorize("hasRole('TECNICO')")
     public ChamadoDetalheResponseDto resolver(@PathVariable Long id,
                                               @RequestBody @Valid ResolverRequestDto req) {
         return chamadoService.resolver(id, req);
     }
 
     @PatchMapping("/{id}/cancelar")
+    @PreAuthorize("hasRole('SOLICITANTE')")
     public ChamadoDetalheResponseDto cancelar(@PathVariable Long id,
                                               @RequestBody @Valid CancelarRequestDto req) {
         return chamadoService.cancelar(id, req);
@@ -85,6 +92,7 @@ public class ChamadoController {
 
     // registra uma interação -> 201
     @PostMapping("/{id}/interacoes")
+    @PreAuthorize("hasAnyRole('SOLICITANTE', 'TECNICO')")
     public ResponseEntity<InteracaoResponseDto> registrarInteracao(
             @PathVariable Long id, @RequestBody @Valid InteracaoRequestDto req) {
         InteracaoResponseDto criada = chamadoService.registrarInteracao(id, req);

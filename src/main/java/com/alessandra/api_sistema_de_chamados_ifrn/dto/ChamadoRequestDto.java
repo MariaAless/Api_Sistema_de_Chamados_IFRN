@@ -10,7 +10,7 @@ public record ChamadoRequestDto (
         @NotBlank String descricao,
         @NotBlank @Size(max = 150) String local,
         Prioridade prioridade,
-        @NotNull Long categoriaId,
-        @NotNull Long solicitanteId
+        @NotNull Long categoriaId
+
 ){
 }
