@@ -13,6 +13,7 @@ import com.alessandra.api_sistema_de_chamados_ifrn.models.SetorModel;
 import com.alessandra.api_sistema_de_chamados_ifrn.models.UsuarioModel;
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.SetorRepository;
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.UsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,15 +24,20 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final SetorRepository setorRepository;
     private final UsuarioMapper usuarioMapper;
+    private final PasswordEncoder passwordEncoder;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             SetorRepository setorRepository,
-            UsuarioMapper usuarioMapper
+            UsuarioMapper usuarioMapper,
+            PasswordEncoder passwordEncoder
     ) {
         this.usuarioRepository = usuarioRepository;
         this.setorRepository = setorRepository;
         this.usuarioMapper = usuarioMapper;
+        this.passwordEncoder = passwordEncoder;
+
+
     }
 
     @Transactional(readOnly = true)
@@ -60,8 +66,23 @@ public class UsuarioService {
             );
         }
 
+        // Validação de setor condicional ao tipo
+        if (req.tipo() == TipoUsuario.TECNICO && req.setorId() == null) {
+            throw new RequisicaoInvalidaException("Técnico deve estar vinculado a um setor");
+        }
+        if (req.tipo() != TipoUsuario.TECNICO && req.setorId() != null) {
+            throw new RequisicaoInvalidaException("Apenas técnicos podem ter setor vinculado");
+        }
+
+        // Buscar setor apenas se for técnico (evita busca desnecessária)
+        SetorModel setor = null;
+        if (req.setorId() != null) {
+            setor = setorRepository.findById(req.setorId())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Setor não encontrado: " + req.setorId()));
+        }
+
         UsuarioModel usuario = new UsuarioModel();
-        preencher(usuario, req, email);
+        preencher(usuario, req, email, setor); // PASSA O SETOR
 
         return usuarioMapper.toResponse(usuarioRepository.save(usuario));
     }
@@ -77,33 +98,33 @@ public class UsuarioService {
             );
         }
 
-        preencher(usuario, req, email);
+        // Validação de setor condicional ao tipo (igual ao criar)
+        if (req.tipo() == TipoUsuario.TECNICO && req.setorId() == null) {
+            throw new RequisicaoInvalidaException("Técnico deve estar vinculado a um setor");
+        }
+        if (req.tipo() != TipoUsuario.TECNICO && req.setorId() != null) {
+            throw new RequisicaoInvalidaException("Apenas técnicos podem ter setor vinculado");
+        }
+
+        // Buscar setor apenas se for técnico
+        SetorModel setor = null;
+        if (req.setorId() != null) {
+            setor = setorRepository.findById(req.setorId())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Setor não encontrado: " + req.setorId()));
+        }
+
+        preencher(usuario, req, email, setor); // PASSA O SETOR
 
         return usuarioMapper.toResponse(usuarioRepository.save(usuario));
     }
 
-    private void preencher(UsuarioModel usuario, UsuarioRequestDto req, String email) {
+    private void preencher(UsuarioModel usuario, UsuarioRequestDto req, String email, SetorModel setor) {
         usuario.setNome(req.nome().trim());
         usuario.setEmail(email);
         usuario.setMatricula(req.matricula().trim());
         usuario.setTipo(req.tipo());
-
-        if (req.tipo() == TipoUsuario.TECNICO) {
-            if (req.setorId() == null) {
-                throw new RequisicaoInvalidaException(
-                        "Técnico deve ser vinculado a um setor"
-                );
-            }
-
-            SetorModel setor = setorRepository.findById(req.setorId())
-                    .orElseThrow(() -> new RecursoNaoEncontradoException(
-                            "Setor não encontrado: " + req.setorId()
-                    ));
-
-            usuario.setSetor(setor);
-        } else {
-            usuario.setSetor(null);
-        }
+        usuario.setSetor(setor);
+        usuario.setSenha(passwordEncoder.encode(req.senha()));
     }
 
     private UsuarioModel buscarModel(Long id) {
