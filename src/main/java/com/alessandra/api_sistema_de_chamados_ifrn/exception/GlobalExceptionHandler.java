@@ -70,6 +70,13 @@ public class GlobalExceptionHandler {
                 "Operação viola uma restrição de integridade dos dados", req);
     }
 
+    // 403: Usuário autenticado, mas sem permissão para o recurso (Regra de Negócio / Dono do Recurso)
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ErroResponse> acessoNegado(org.springframework.security.access.AccessDeniedException e,
+                                                     HttpServletRequest req) {
+        return montar(HttpStatus.FORBIDDEN, e.getMessage(), req);
+    }
+
 
     private ResponseEntity<ErroResponse> montar(HttpStatus status, String mensagem,
                                                 HttpServletRequest req) {

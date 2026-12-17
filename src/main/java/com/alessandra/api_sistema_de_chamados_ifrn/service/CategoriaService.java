@@ -10,6 +10,7 @@ import com.alessandra.api_sistema_de_chamados_ifrn.models.SetorModel;
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.CategoriaRepository;
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.ChamadoRepository;
 import com.alessandra.api_sistema_de_chamados_ifrn.repository.SetorRepository;
+import com.alessandra.api_sistema_de_chamados_ifrn.mapper.CategoriaMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Pageable;
@@ -19,20 +20,24 @@ public class CategoriaService {
     private final CategoriaRepository categoriaRepository;
     private final SetorRepository setorRepository;
     private final ChamadoRepository chamadoRepository;
+    private final CategoriaMapper categoriaMapper;
 
     public CategoriaService(CategoriaRepository categoriaRepository,
                             SetorRepository setorRepository,
-                            ChamadoRepository chamadoRepository) {
+                            ChamadoRepository chamadoRepository,
+    CategoriaMapper categoriaMapper)
+    {
         this.categoriaRepository = categoriaRepository;
         this.setorRepository = setorRepository;
         this.chamadoRepository = chamadoRepository;
+        this.categoriaMapper = categoriaMapper;
     }
 
     @Transactional(readOnly = true)
     public PaginaResponseDto<CategoriaResponseDto> listar(String nome, Long setorId, Pageable pageable) {
         return PaginaResponseDto.from(categoriaRepository
                 .filtrar(padraoLike(nome), setorId, pageable)
-                .map(CategoriaResponseDto::from));
+                .map(categoriaMapper::toResponse));
     }
 
     // GET /setores/{id}/categorias
@@ -46,21 +51,21 @@ public class CategoriaService {
 
     @Transactional(readOnly = true)
     public CategoriaResponseDto buscar(Long id) {
-        return CategoriaResponseDto.from(buscarModel(id));
+        return categoriaMapper.toResponse(buscarModel(id));
     }
 
     @Transactional
     public CategoriaResponseDto criar(CategoriaRequestDto req) {
         CategoriaModel categoria = new CategoriaModel();
         preencher(categoria, req);
-        return CategoriaResponseDto.from(categoriaRepository.save(categoria));
+        return categoriaMapper.toResponse(categoriaRepository.save(categoria));
     }
 
     @Transactional
     public CategoriaResponseDto atualizar(Long id, CategoriaRequestDto req) {
         CategoriaModel categoria = buscarModel(id);
         preencher(categoria, req);
-        return CategoriaResponseDto.from(categoriaRepository.save(categoria));
+        return categoriaMapper.toResponse(categoriaRepository.save(categoria));
     }
 
     // Regra 8: não excluir categoria com chamados vinculados

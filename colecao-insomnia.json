@@ -1,0 +1,240 @@
+{
+  "__export_format": 4,
+  "__export_date": "2026-12-17T12:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v2023.5.8",
+  "resources": [
+    {
+      "_id": "wrk_chamados_ifrn",
+      "_type": "workspace",
+      "name": "API Sistema de Chamados IFRN",
+      "description": "Coleção completa para testes e entrega do projeto",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base_chamados",
+      "_type": "environment",
+      "name": "Base Environment",
+      "data": {
+        "baseUrl": "http://localhost:8080",
+        "adminToken": "",
+        "solicitanteToken": "",
+        "tecnicoToken": "",
+        "setorId": "1",
+        "categoriaId": "1",
+        "chamadoId": "1"
+      },
+      "environment": {},
+      "environmentPropertyOrder": {},
+      "metaSortKey": 1,
+      "parentId": "wrk_chamados_ifrn"
+    },
+    {
+      "_id": "fld_01_auth",
+      "_type": "request_group",
+      "name": "01_Auth (Público)",
+      "metaSortKey": 1,
+      "parentId": "wrk_chamados_ifrn"
+    },
+    {
+      "_id": "fld_02_setup",
+      "_type": "request_group",
+      "name": "02_Setup (ADMIN)",
+      "metaSortKey": 2,
+      "parentId": "wrk_chamados_ifrn"
+    },
+    {
+      "_id": "fld_03_fluxo",
+      "_type": "request_group",
+      "name": "03_Fluxo Principal",
+      "metaSortKey": 3,
+      "parentId": "wrk_chamados_ifrn"
+    },
+    {
+      "_id": "req_login_admin",
+      "_type": "request",
+      "name": "POST /auth/login (ADMIN)",
+      "method": "POST",
+      "url": "{{baseUrl}}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"admin@ifrn.edu.br\",\n  \"senha\": \"123456\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "scripts": {
+        "res": "const res = await insomnia.response.json();\nif(res.token) await insomnia.environment.set('adminToken', res.token);"
+      },
+      "metaSortKey": 1,
+      "parentId": "fld_01_auth"
+    },
+    {
+      "_id": "req_criar_setor",
+      "_type": "request",
+      "name": "POST /setores",
+      "method": "POST",
+      "url": "{{baseUrl}}/setores",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Coordenacao de TI\",\n  \"sigla\": \"COTIC\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "bearer", "token": "{{adminToken}}" },
+      "metaSortKey": 1,
+      "parentId": "fld_02_setup"
+    },
+    {
+      "_id": "req_criar_categoria",
+      "_type": "request",
+      "name": "POST /categorias",
+      "method": "POST",
+      "url": "{{baseUrl}}/categorias",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Projetores\",\n  \"descricao\": \"Problemas em projetores\",\n  \"setorId\": {{setorId}}\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "bearer", "token": "{{adminToken}}" },
+      "metaSortKey": 2,
+      "parentId": "fld_02_setup"
+    },
+    {
+      "_id": "req_criar_tecnico",
+      "_type": "request",
+      "name": "POST /usuarios (Técnico)",
+      "method": "POST",
+      "url": "{{baseUrl}}/usuarios",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Ana Oliveira\",\n  \"email\": \"ana@cotic.ifrn.edu.br\",\n  \"matricula\": \"TEC001\",\n  \"tipo\": \"TECNICO\",\n  \"setorId\": {{setorId}},\n  \"senha\": \"123456\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "bearer", "token": "{{adminToken}}" },
+      "metaSortKey": 3,
+      "parentId": "fld_02_setup"
+    },
+    {
+      "_id": "req_registrar_solicitante",
+      "_type": "request",
+      "name": "POST /auth/registrar",
+      "method": "POST",
+      "url": "{{baseUrl}}/auth/registrar",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Joao Silva\",\n  \"email\": \"joao@ifrn.edu.br\",\n  \"senha\": \"123456\",\n  \"matricula\": \"2024001\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "metaSortKey": 2,
+      "parentId": "fld_01_auth"
+    },
+    {
+      "_id": "req_login_solicitante",
+      "_type": "request",
+      "name": "POST /auth/login (Solicitante)",
+      "method": "POST",
+      "url": "{{baseUrl}}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"joao@ifrn.edu.br\",\n  \"senha\": \"123456\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "scripts": {
+        "res": "const res = await insomnia.response.json();\nif(res.token) await insomnia.environment.set('solicitanteToken', res.token);"
+      },
+      "metaSortKey": 3,
+      "parentId": "fld_01_auth"
+    },
+    {
+      "_id": "req_abrir_chamado",
+      "_type": "request",
+      "name": "POST /chamados",
+      "method": "POST",
+      "url": "{{baseUrl}}/chamados",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"titulo\": \"Projetor não liga\",\n  \"descricao\": \"O projetor da sala 10 não liga ao pressionar o botão.\",\n  \"local\": \"Sala 10\",\n  \"prioridade\": \"ALTA\",\n  \"categoriaId\": {{categoriaId}}\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "bearer", "token": "{{solicitanteToken}}" },
+      "metaSortKey": 1,
+      "parentId": "fld_03_fluxo"
+    },
+    {
+      "_id": "req_login_tecnico",
+      "_type": "request",
+      "name": "POST /auth/login (Técnico)",
+      "method": "POST",
+      "url": "{{baseUrl}}/auth/login",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"ana@cotic.ifrn.edu.br\",\n  \"senha\": \"123456\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "scripts": {
+        "res": "const res = await insomnia.response.json();\nif(res.token) await insomnia.environment.set('tecnicoToken', res.token);"
+      },
+      "metaSortKey": 4,
+      "parentId": "fld_01_auth"
+    },
+    {
+      "_id": "req_listar_chamados_tecnico",
+      "_type": "request",
+      "name": "GET /chamados (Técnico)",
+      "method": "GET",
+      "url": "{{baseUrl}}/chamados",
+      "authentication": { "type": "bearer", "token": "{{tecnicoToken}}" },
+      "metaSortKey": 2,
+      "parentId": "fld_03_fluxo"
+    },
+    {
+      "_id": "req_assumir_chamado",
+      "_type": "request",
+      "name": "PATCH /chamados/{id}/assumir",
+      "method": "PATCH",
+      "url": "{{baseUrl}}/chamados/{{chamadoId}}/assumir",
+      "body": { "mimeType": "application/json", "text": "{}" },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "bearer", "token": "{{tecnicoToken}}" },
+      "metaSortKey": 3,
+      "parentId": "fld_03_fluxo"
+    },
+    {
+      "_id": "req_interacao_tecnico",
+      "_type": "request",
+      "name": "POST /chamados/{id}/interacoes (Técnico)",
+      "method": "POST",
+      "url": "{{baseUrl}}/chamados/{{chamadoId}}/interacoes",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"texto\": \"Vou até a sala 10 verificar o cabo HDMI.\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "bearer", "token": "{{tecnicoToken}}" },
+      "metaSortKey": 4,
+      "parentId": "fld_03_fluxo"
+    },
+    {
+      "_id": "req_resolver_chamado",
+      "_type": "request",
+      "name": "PATCH /chamados/{id}/resolver",
+      "method": "PATCH",
+      "url": "{{baseUrl}}/chamados/{{chamadoId}}/resolver",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"solucao\": \"Cabo HDMI reconectado. Projetor funcionando normalmente.\"\n}"
+      },
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "authentication": { "type": "bearer", "token": "{{tecnicoToken}}" },
+      "metaSortKey": 5,
+      "parentId": "fld_03_fluxo"
+    },
+    {
+      "_id": "req_detalhar_chamado",
+      "_type": "request",
+      "name": "GET /chamados/{id} (Detalhes)",
+      "method": "GET",
+      "url": "{{baseUrl}}/chamados/{{chamadoId}}",
+      "authentication": { "type": "bearer", "token": "{{solicitanteToken}}" },
+      "metaSortKey": 6,
+      "parentId": "fld_03_fluxo"
+    }
+  ]
+}
